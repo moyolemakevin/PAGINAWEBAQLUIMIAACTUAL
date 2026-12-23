@@ -89,6 +89,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     }
 
                     @chmod($destination, 0644);
+                    ImageOptimizer::createWebpVersion($destination);
                     $image = 'assets/images/team/' . $fileName;
                 }
 

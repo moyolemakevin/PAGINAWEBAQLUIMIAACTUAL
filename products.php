@@ -25,6 +25,16 @@ if ($search) {
     $products = $product->getAllProducts($limit, $offset, true);
 }
 
+if ($search) {
+    $totalProducts = count($products) < $limit
+        ? count($products)
+        : count($product->searchProducts($search, 1000, true));
+} elseif ($categoryFilter) {
+    $totalProducts = $product->getProductCountByCategory($categoryFilter, true);
+} else {
+    $totalProducts = $product->getProductCount(false, true);
+}
+
 foreach ($products as &$p) {
     $p['image'] = Product::getImagePath($p);
 }
@@ -157,7 +167,7 @@ include __DIR__ . '/partials/navbar.php';
                     </h2>
                     <p class="text-muted">
                         <i class="fas fa-box me-2"></i>
-                        <?php echo count($products); ?> productos encontrados
+                        <?php echo $totalProducts; ?> <?php echo $totalProducts === 1 ? 'producto encontrado' : 'productos encontrados'; ?>
                     </p>
                 </div>
                 <div class="col-md-6 text-md-end">
@@ -275,7 +285,7 @@ include __DIR__ . '/partials/navbar.php';
             </div>
 
             <!-- Load More Button -->
-            <?php if (count($products) >= $limit): ?>
+            <?php if ($totalProducts > count($products)): ?>
                 <div class="text-center mt-5" data-aos="fade-up">
                     <button class="btn btn-outline-primary btn-lg hover-lift" id="loadMore">
                         <i class="fas fa-plus me-2"></i>

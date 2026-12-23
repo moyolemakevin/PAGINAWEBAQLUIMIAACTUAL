@@ -183,6 +183,7 @@ for ($i = 0; $i < $fileCount; $i++) {
     }
 
     @chmod($filePath, 0644);
+    ImageOptimizer::createWebpVersion($filePath);
 
     $relativeOriginal = 'assets/images/' . $folder . '/' . $fileName;
     $relativeThumbnail = $relativeOriginal;
@@ -190,6 +191,7 @@ for ($i = 0; $i < $fileCount; $i++) {
 
     if (resizeImage($filePath, $thumbnailPath, 300, 300)) {
         @chmod($thumbnailPath, 0644);
+        ImageOptimizer::createWebpVersion($thumbnailPath);
         $relativeThumbnail = 'assets/images/' . $folder . '/thumb_' . $fileName;
     }
 

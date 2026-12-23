@@ -47,7 +47,7 @@ class Product {
             $stmt = $this->db->prepare($sql);
             $stmt->execute($params);
 
-            return $stmt->fetchAll();
+            return self::withDiscountPercentage($stmt->fetchAll());
         } catch (PDOException $e) {
             error_log('Product: ' . $e->getMessage());
             return [];
@@ -104,7 +104,7 @@ class Product {
             $stmt = $this->db->prepare($sql);
             $stmt->execute($params);
 
-            return $stmt->fetchAll();
+            return self::withDiscountPercentage($stmt->fetchAll());
         } catch (PDOException $e) {
             error_log('Product: ' . $e->getMessage());
             return [];
@@ -127,7 +127,8 @@ class Product {
             $stmt = $this->db->prepare($sql);
             $stmt->execute($params);
 
-            return $stmt->fetch();
+            $row = $stmt->fetch();
+            return $row ? self::withDiscountPercentageRow($row) : $row;
         } catch (PDOException $e) {
             error_log('Product: ' . $e->getMessage());
             return false;
@@ -150,7 +151,8 @@ class Product {
             $stmt = $this->db->prepare($sql);
             $stmt->execute($params);
 
-            return $stmt->fetch();
+            $row = $stmt->fetch();
+            return $row ? self::withDiscountPercentageRow($row) : $row;
         } catch (PDOException $e) {
             error_log('Product: ' . $e->getMessage());
             return false;
@@ -181,7 +183,7 @@ class Product {
             $stmt = $this->db->prepare($sql);
             $stmt->execute($params);
 
-            return $stmt->fetchAll();
+            return self::withDiscountPercentage($stmt->fetchAll());
         } catch (PDOException $e) {
             error_log('Product: ' . $e->getMessage());
             return [];
@@ -228,7 +230,7 @@ class Product {
             $stmt = $this->db->prepare($sql);
             $stmt->execute($params);
 
-            return $stmt->fetchAll();
+            return self::withDiscountPercentage($stmt->fetchAll());
         } catch (PDOException $e) {
             error_log('Product: ' . $e->getMessage());
             return [];
@@ -386,7 +388,7 @@ class Product {
             $stmt = $this->db->prepare($sql);
             $stmt->execute($params);
 
-            return $stmt->fetchAll();
+            return self::withDiscountPercentage($stmt->fetchAll());
         } catch (PDOException $e) {
             error_log('Product: ' . $e->getMessage());
             return [];
@@ -415,6 +417,23 @@ class Product {
             error_log('Product: ' . $e->getMessage());
             return 0;
         }
+    }
+
+    // La tabla guarda el precio con descuento (discount_price); las vistas esperan el porcentaje.
+    private static function withDiscountPercentageRow(array $row) {
+        $price = (float) ($row['price'] ?? 0);
+        $discountPrice = (float) ($row['discount_price'] ?? 0);
+        $row['discount_percentage'] = ($price > 0 && $discountPrice > 0 && $discountPrice < $price)
+            ? round((1 - $discountPrice / $price) * 100, 2)
+            : 0;
+        return $row;
+    }
+
+    private static function withDiscountPercentage(array $rows) {
+        foreach ($rows as $i => $row) {
+            $rows[$i] = self::withDiscountPercentageRow($row);
+        }
+        return $rows;
     }
 
     public static function getGalleryImages($product) {
