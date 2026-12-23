@@ -1,4 +1,4 @@
-﻿<?php
+<?php
 require_once __DIR__ . '/config/bootstrap.php';
 
 $orderId     = isset($_GET['id']) ? (int)$_GET['id'] : 0;
